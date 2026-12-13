@@ -20,6 +20,87 @@ jobs:
           sed -i '' 's/.alert("操作失败", isPresented: .init(/.alert("操作失败", isPresented: Binding<Bool>(/' "upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift"
           sed -i '' 's/set: { if !$0 { actionsViewModel.error = nil } }/set: { (v: Bool) in if !v { actionsViewModel.error = nil } }/' "upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift"
           python3 -c "p='upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift'; L=open(p).readlines(); print(''.join(str(i+1)+': '+L[i] for i in range(137,155))); print(''.join(str(i+1)+': '+L[i] for i in range(209,245))); print(''.join(str(i+1)+': '+L[i] for i in range(259,320))); print(''.join(str(i+1)+': '+L[i] for i in range(379,430))); print(''.join(str(i+1)+': '+L[i] for i in range(499,560))); print(''.join(str(i+1)+': '+L[i] for i in range(679,710))); L.insert(534,')\n'); L.insert(524,'AnyView(\n'); L.insert(407,')\n'); L.insert(393,'AnyView(\n'); L.insert(310,')\n'); L.insert(296,'AnyView(\n'); L.insert(294,'}\n'); L.insert(294,')\n'); L.insert(278,'AnyView(\n'); L.insert(278,'Group {\n'); L.insert(232,'}\n'); L.insert(232,')\n'); L.insert(223,'AnyView(\n'); L.insert(223,'Group {\n'); L.insert(149,'}\n'); L.insert(140,'Group {\n'); open(p,'w').writelines(L)"
+          python3 - <<'PY'
+          import re
+          p = 'upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift'
+          s = open(p).read()
+          targets = {'settingToggleRow', 'settingPickerRow', 'sectionCard'}
+          def skip_string(s, i):
+              i += 1
+              while i < len(s):
+                  if s[i] == '\\':
+                      i += 2
+                      continue
+                  if s[i] == '"':
+                      return i + 1
+                  i += 1
+              return i
+          def skip_comment(s, i):
+              if s.startswith('//', i):
+                  j = s.find(chr(10), i)
+                  return len(s) if j < 0 else j
+              if s.startswith('/*', i):
+                  j = s.find('*/', i + 2)
+                  return len(s) if j < 0 else j + 2
+              return None
+          def match(s, i, op, cl):
+              depth = 0
+              while i < len(s):
+                  c = skip_comment(s, i)
+                  if c is not None:
+                      i = c
+                      continue
+                  if s[i] == '"':
+                      i = skip_string(s, i)
+                      continue
+                  if s[i] == op:
+                      depth += 1
+                  elif s[i] == cl:
+                      depth -= 1
+                      if depth == 0:
+                          return i
+                  i += 1
+              raise ValueError('unbalanced ' + op)
+          spans = []
+          i = 0
+          while i < len(s):
+              c = skip_comment(s, i)
+              if c is not None:
+                  i = c
+                  continue
+              if s[i] == '"':
+                  i = skip_string(s, i)
+                  continue
+              if s[i].isalpha() or s[i] == '_':
+                  j = i
+                  while j < len(s) and (s[j].isalnum() or s[j] == '_'):
+                      j += 1
+                  word = s[i:j]
+                  k = j
+                  while k < len(s) and s[k] in ' \t':
+                      k += 1
+                  if word in targets and k < len(s) and s[k] == '(':
+                      before = s[:i].rstrip()
+                      if not before.endswith('AnyView(') and not re.search(r'\bfunc$', before):
+                          end = match(s, k, '(', ')') + 1
+                          m = end
+                          while m < len(s) and s[m] in ' \t\r\n':
+                              m += 1
+                          if m < len(s) and s[m] == '{':
+                              end = match(s, m, '{', '}') + 1
+                          spans.append((i, end, word))
+                  i = j
+                  continue
+              i += 1
+          print('wrapping', len(spans), [(w, s[:a].count(chr(10)) + 1) for a, b, w in spans])
+          edits = []
+          for a, b, w in spans:
+              edits.append((a, 'AnyView(', 0))
+              edits.append((b, ')', 1))
+          for pos, text, _ in sorted(edits, key=lambda e: (-e[0], e[2])):
+              s = s[:pos] + text + s[pos:]
+          open(p, 'w').write(s)
+          PY
 
       - name: Build (unsigned, OPENSOURCE_UNLOCKED)
         run: |
@@ -54,4 +135,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OrangeCloud-unsigned-ipa
-          path: OrangeCloud-unsigned.ipa
+          path: OrangeCloud-unsigned-ipa
