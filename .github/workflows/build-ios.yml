@@ -132,6 +132,28 @@ jobs:
           marker = '    // MARK: - 暂停态与缓存同步'
           idx = s.find(marker)
           s = s[:idx] + defs_text + s[idx:]
+          body_start = s.find('    var body: some View {')
+          scroll_start = s.find('ScrollView {', body_start)
+          bg = s.find(chr(10) + '        .background', scroll_start)
+          base = s[scroll_start:bg]
+          mods_start = bg + 1
+          body_end = s.find(chr(10) + '    }' + chr(10), mods_start)
+          mods = s[mods_start:body_end]
+          starts = [m.start() for m in re.finditer(r'(?m)^        \.', mods)]
+          chunks = [mods[starts[i]:(starts[i + 1] if i + 1 < len(starts) else len(mods))] for i in range(len(starts))]
+          print('modifier chunks', len(chunks), [c.strip().split('(')[0].split('{')[0].strip() for c in chunks])
+          stage_defs = ''
+          prev = base
+          for gi, chunk in enumerate(chunks):
+              name = 'bodyStage' + str(gi)
+              expr = prev + chr(10) + chunk
+              stage_defs += '    private var ' + name + ': AnyView {' + chr(10) + '        AnyView(' + expr + chr(10) + '        )' + chr(10) + '    }' + chr(10)
+              prev = name
+          new_body = '    var body: some View {' + chr(10) + '        ' + prev + chr(10) + '    }'
+          s = s[:body_start] + new_body + chr(10) + s[body_end + 7:]
+          idx = s.find(marker)
+          s = s[:idx] + stage_defs + s[idx:]
+          print('stages', len(chunks))
           open(p, 'w').write(s)
           PY
 
