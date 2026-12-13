@@ -13,7 +13,9 @@ jobs:
         run: git clone --depth 1 https://github.com/chen2he/orange-cloud.git upstream
 
       - name: Patch watch widget
-        run: sed -i '' 's/, .accessoryCorner//g' "upstream/apps/ios/Orange Cloud/Orange Cloud Watch/Orange_Cloud_Watch.swift"
+        run: |
+          sed -i '' 's/, .accessoryCorner//g' "upstream/apps/ios/Orange Cloud/Orange Cloud Watch/Orange_Cloud_Watch.swift"
+          cp -R "upstream/apps/ios/Orange Cloud/Orange Cloud/Assets.xcassets/AppIcon.appiconset" "upstream/apps/ios/Orange Cloud/Orange Cloud Watch Watch App/Assets.xcassets/" 2>/dev/null || find upstream -name 'AppIcon.appiconset' -type d
 
       - name: Build (unsigned, OPENSOURCE_UNLOCKED)
         run: |
