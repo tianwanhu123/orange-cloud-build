@@ -24,10 +24,11 @@ jobs:
           cd "upstream/apps/ios/Orange Cloud"
           xcodebuild \
             -project "Orange Cloud.xcodeproj" \
-            -target "Orange Cloud" \
+            -scheme "Orange Cloud" \
             -configuration Debug \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath build-dd \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) OPENSOURCE_UNLOCKED' \
@@ -37,7 +38,7 @@ jobs:
 
       - name: Package IPA
         run: |
-          APP=$(find "upstream/apps/ios/Orange Cloud/build/Debug-iphoneos" -name 'Orange Cloud.app' -type d | head -1)
+          APP=$(find "upstream/apps/ios/Orange Cloud/build-dd/Build/Products/Debug-iphoneos" -name 'Orange Cloud.app' -type d | head -1)
           echo "App: $APP"
           test -n "$APP"
           mkdir -p Payload
