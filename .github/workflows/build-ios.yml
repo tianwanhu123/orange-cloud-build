@@ -110,6 +110,28 @@ jobs:
                       s = s[:brace + 1] + 'AnyView(' + s[brace + 1:]
                       s = s[:arrow] + '-> AnyView ' + s[arrow + len('-> some View '):]
                       print('definition AnyView', name)
+          jobs = []
+          a = s.find('VStack(alignment: .leading, spacing: 8)')
+          if a >= 0:
+              jobs.append((a, match(s, s.find('{', a), '{', '}') + 1, 'analyticsSection'))
+          for marker, name in [('sectionCard(String(localized: "管理"))', 'managementCard'), ('sectionCard(String(localized: "操作"))', 'operationsCard')]:
+              a = s.find(marker)
+              if a >= 0:
+                  a = s.rfind('AnyView(', 0, a)
+                  jobs.append((a, match(s, a + len('AnyView'), '(', ')') + 1, name))
+          for marker, name in [('if actionsViewModel.botConfigLoaded || actionsViewModel.aiSettingsAvailable', 'aiCard'), ('if !zone.nameServers.isEmpty', 'nameServersCard')]:
+              a = s.find(marker)
+              if a >= 0:
+                  jobs.append((a, match(s, s.find('{', a), '{', '}') + 1, name))
+          print('extracting', [(n, s[:a].count(chr(10)) + 1) for a, b, n in jobs])
+          defs = []
+          for a, b, name in sorted(jobs, reverse=True):
+              defs.append((a, name, s[a:b]))
+              s = s[:a] + name + s[b:]
+          defs_text = ''.join('    @ViewBuilder' + chr(10) + '    private var ' + name + ': some View {' + chr(10) + span + chr(10) + '    }' + chr(10) for a, name, span in sorted(defs))
+          marker = '    // MARK: - 暂停态与缓存同步'
+          idx = s.find(marker)
+          s = s[:idx] + defs_text + s[idx:]
           open(p, 'w').write(s)
           PY
 
