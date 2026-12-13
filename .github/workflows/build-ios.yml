@@ -190,4 +190,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OrangeCloud-unsigned-ipa
-          path: OrangeCloud-unsigned-ipa
+          path: OrangeCloud-unsigned.ipa
