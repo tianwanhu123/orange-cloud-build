@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - name: Clone upstream
         run: git clone --depth 1 https://github.com/chen2he/orange-cloud.git upstream
