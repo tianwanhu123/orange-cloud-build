@@ -35,6 +35,7 @@ jobs:
             ASSETCATALOG_COMPILER_APPICON_NAME= \
             SWIFT_COMPILATION_MODE=incremental \
             SWIFT_OPTIMIZATION_LEVEL=-Onone \
+            OTHER_SWIFT_FLAGS="-Xfrontend -solver-enable-shrink -Xfrontend -solver-scope-threshold=1000000" \
             build
 
       - name: Package IPA
