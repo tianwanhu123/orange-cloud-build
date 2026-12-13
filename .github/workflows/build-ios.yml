@@ -12,6 +12,9 @@ jobs:
       - name: Clone upstream
         run: git clone --depth 1 https://github.com/chen2he/orange-cloud.git upstream
 
+      - name: Patch watch widget
+        run: sed -i '' 's/, .accessoryCorner//g' "upstream/apps/ios/Orange Cloud/Orange Cloud Watch/Orange_Cloud_Watch.swift"
+
       - name: Build (unsigned, OPENSOURCE_UNLOCKED)
         run: |
           cd "upstream/apps/ios/Orange Cloud"
