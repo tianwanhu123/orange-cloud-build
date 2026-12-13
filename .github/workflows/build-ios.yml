@@ -18,6 +18,7 @@ jobs:
           python3 -c "import json,glob; [print(p) or json.dump({**json.load(open(p)),'images':[dict(i,idiom='iphone') if i.get('idiom')=='watch' else i for i in json.load(open(p)).get('images',[])]},open(p,'w')) for p in glob.glob('upstream/**/AppIcon.appiconset/Contents.json',recursive=True)]"
           printf '\nextension WatchBridge { func sessionDidBecomeInactive(_ session: WCSession) {} ; func sessionDidDeactivate(_ session: WCSession) {} }\n' >> "upstream/apps/ios/Orange Cloud/Orange Cloud Watch Watch App/WatchBridge.swift"
           sed -i '' 's/set: { if !$0 { actionsViewModel.error = nil } }/set: { (v: Bool) in if !v { actionsViewModel.error = nil } }/' "upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift"
+          python3 -c "p='upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift'; s=open(p).read(); a='PermissionGatedValueLink(label: String(localized: \"DNS 设置\")'; b='ProGatedNavigationLink(label: String(localized: \"WAF 防火墙\")'; print(a in s, b in s); s=s.replace(a,'Group { '+a,1).replace(b,'} '+b,1); open(p,'w').write(s)"
 
       - name: Build (unsigned, OPENSOURCE_UNLOCKED)
         run: |
@@ -35,7 +36,6 @@ jobs:
             ASSETCATALOG_COMPILER_APPICON_NAME= \
             SWIFT_COMPILATION_MODE=incremental \
             SWIFT_OPTIMIZATION_LEVEL=-Onone \
-            OTHER_SWIFT_FLAGS="-Xfrontend -solver-enable-shrink -Xfrontend -solver-scope-threshold=1000000" \
             build
 
       - name: Package IPA
