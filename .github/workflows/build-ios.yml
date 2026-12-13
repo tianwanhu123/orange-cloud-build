@@ -1,0 +1,45 @@
+name: Build Orange Cloud IPA (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Clone upstream
+        run: git clone --depth 1 https://github.com/chen2he/orange-cloud.git upstream
+
+      - name: Build (unsigned, OPENSOURCE_UNLOCKED)
+        run: |
+          cd "upstream/apps/ios/Orange Cloud"
+          xcodebuild \
+            -project "Orange Cloud.xcodeproj" \
+            -scheme "Orange Cloud" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) OPENSOURCE_UNLOCKED' \
+            build
+
+      - name: Package IPA
+        run: |
+          APP=$(find "upstream/apps/ios/Orange Cloud/build" -name 'Orange Cloud.app' -type d | head -1)
+          echo "App: $APP"
+          test -n "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry OrangeCloud-unsigned.ipa Payload
+          ls -lh OrangeCloud-unsigned.ipa
+          unzip -l OrangeCloud-unsigned.ipa | head -30
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeCloud-unsigned-ipa
+          path: OrangeCloud-unsigned.ipa
