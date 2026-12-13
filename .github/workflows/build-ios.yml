@@ -16,9 +16,9 @@ jobs:
         run: |
           sed -i '' 's/, .accessoryCorner//g' "upstream/apps/ios/Orange Cloud/Orange Cloud Watch/Orange_Cloud_Watch.swift"
           python3 -c "import json,glob; [print(p) or json.dump({**json.load(open(p)),'images':[dict(i,idiom='iphone') if i.get('idiom')=='watch' else i for i in json.load(open(p)).get('images',[])]},open(p,'w')) for p in glob.glob('upstream/**/AppIcon.appiconset/Contents.json',recursive=True)]"
-          printf '\nextension WatchBridge { func sessionDidBecomeInactive(_ session: WCSession) {} ; func sessionDidDeactivate(_ session: WCSession) {} }\n' >> "upstream/apps/ios/Orange Cloud/Orange Cloud Watch Watch App/WatchBridge.swift"
+          printf '\nextension WatchBridge { func sessionDidBecomeInactive(_ session: WCSession) {}; func sessionDidDeactivate(_ session: WCSession) {} }\n' >> "upstream/apps/ios/Orange Cloud/Orange Cloud Watch Watch App/WatchBridge.swift"
           sed -i '' 's/set: { if !$0 { actionsViewModel.error = nil } }/set: { (v: Bool) in if !v { actionsViewModel.error = nil } }/' "upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift"
-          python3 -c "p='upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift'; L=open(p).readlines(); print(''.join(str(i+1)+': '+L[i] for i in range(137,155))); L.insert(140,'Group {\n'); L.insert(150,'}\n'); open(p,'w').writelines(L)"
+          python3 -c "p='upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift'; L=open(p).readlines(); print(''.join(str(i+1)+': '+L[i] for i in range(137,155))); print(''.join(str(i+1)+': '+L[i] for i in range(209,245))); L.insert(232,'}\n'); L.insert(223,'Group {\n'); L.insert(149,'}\n'); L.insert(140,'Group {\n'); open(p,'w').writelines(L)"
 
       - name: Build (unsigned, OPENSOURCE_UNLOCKED)
         run: |
