@@ -24,7 +24,7 @@ jobs:
           import re
           p = 'upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift'
           s = open(p).read()
-          targets = {'settingToggleRow', 'settingPickerRow', 'sectionCard'}
+          targets = {'settingToggleRow', 'settingPickerRow', 'sectionCard', 'PermissionGatedNavigationLink', 'ProGatedNavigationLink', 'PermissionGatedValueLink'}
           def skip_string(s, i):
               i += 1
               while i < len(s):
