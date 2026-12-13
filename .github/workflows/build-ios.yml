@@ -29,6 +29,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) OPENSOURCE_UNLOCKED' \
+            ASSETCATALOG_COMPILER_APPICON_NAME= \
             build
 
       - name: Package IPA
