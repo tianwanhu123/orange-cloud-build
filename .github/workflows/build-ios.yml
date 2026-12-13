@@ -15,7 +15,7 @@ jobs:
       - name: Patch watch widget
         run: |
           sed -i '' 's/, .accessoryCorner//g' "upstream/apps/ios/Orange Cloud/Orange Cloud Watch/Orange_Cloud_Watch.swift"
-          cp -R "upstream/apps/ios/Orange Cloud/Orange Cloud/Assets.xcassets/AppIcon.appiconset" "upstream/apps/ios/Orange Cloud/Orange Cloud Watch Watch App/Assets.xcassets/" 2>/dev/null || find upstream -name 'AppIcon.appiconset' -type d
+          python3 -c "import json,glob; [print(p) or json.dump({**json.load(open(p)),'images':[dict(i,idiom='iphone') if i.get('idiom')=='watch' else i for i in json.load(open(p)).get('images',[])]},open(p,'w')) for p in glob.glob('upstream/**/AppIcon.appiconset/Contents.json',recursive=True)]"
 
       - name: Build (unsigned, OPENSOURCE_UNLOCKED)
         run: |
