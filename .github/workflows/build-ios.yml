@@ -25,7 +25,7 @@ jobs:
           xcodebuild \
             -project "Orange Cloud.xcodeproj" \
             -target "Orange Cloud" \
-            -configuration Release \
+            -configuration Debug \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
@@ -37,7 +37,7 @@ jobs:
 
       - name: Package IPA
         run: |
-          APP=$(find "upstream/apps/ios/Orange Cloud/build/Release-iphoneos" -name 'Orange Cloud.app' -type d | head -1)
+          APP=$(find "upstream/apps/ios/Orange Cloud/build/Debug-iphoneos" -name 'Orange Cloud.app' -type d | head -1)
           echo "App: $APP"
           test -n "$APP"
           mkdir -p Payload
