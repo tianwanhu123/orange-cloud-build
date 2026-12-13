@@ -24,7 +24,7 @@ jobs:
           import re
           p = 'upstream/apps/ios/Orange Cloud/Orange Cloud/Views/Zones/ZoneDetailView.swift'
           s = open(p).read()
-          targets = {'settingToggleRow', 'settingPickerRow', 'sectionCard', 'PermissionGatedNavigationLink', 'ProGatedNavigationLink', 'PermissionGatedValueLink'}
+          targets = {'settingToggleRow', 'settingPickerRow', 'sectionCard', 'PermissionGatedNavigationLink', 'ProGatedNavigationLink', 'PermissionGatedValueLink', 'ProGatedValueLink', 'aiCrawlerPolicyRow', 'ZoneAnalyticsSection', 'ZoneTrafficDetailsSection', 'Button'}
           def skip_string(s, i):
               i += 1
               while i < len(s):
@@ -99,6 +99,17 @@ jobs:
               edits.append((b, ')', 1))
           for pos, text, _ in sorted(edits, key=lambda e: (-e[0], e[2])):
               s = s[:pos] + text + s[pos:]
+          for name in ['settingToggleRow', 'settingPickerRow', 'sectionCard']:
+              m = re.search(r'func ' + name + r'\b', s)
+              if m:
+                  arrow = s.find('-> some View {', m.start())
+                  if arrow >= 0:
+                      brace = arrow + len('-> some View ')
+                      end = match(s, brace, '{', '}')
+                      s = s[:end] + ')' + s[end:]
+                      s = s[:brace + 1] + 'AnyView(' + s[brace + 1:]
+                      s = s[:arrow] + '-> AnyView ' + s[arrow + len('-> some View '):]
+                      print('definition AnyView', name)
           open(p, 'w').write(s)
           PY
 
