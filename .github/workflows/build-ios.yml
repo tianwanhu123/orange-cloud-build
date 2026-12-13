@@ -24,7 +24,6 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) OPENSOURCE_UNLOCKED' \
@@ -32,7 +31,7 @@ jobs:
 
       - name: Package IPA
         run: |
-          APP=$(find "upstream/apps/ios/Orange Cloud/build" -name 'Orange Cloud.app' -type d | head -1)
+          APP=$(find "upstream/apps/ios/Orange Cloud/build/Release-iphoneos" -name 'Orange Cloud.app' -type d | head -1)
           echo "App: $APP"
           test -n "$APP"
           mkdir -p Payload
